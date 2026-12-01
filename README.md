@@ -107,8 +107,6 @@ In order to update the file run the following command (adjust the path to your m
 
 `bash src/resources/scripts/listLabiNrw.sh metafacture/flux.sh`
 
-
-
 ## Reference manuals
 
 - [WebFlux](https://docs.spring.io/spring-boot/reference/web/reactive.html)
