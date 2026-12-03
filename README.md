@@ -8,6 +8,7 @@ This is a prototype based on [lobid-gnd-ui](https://github.com/hbz/lobid-gnd-ui)
 
 - Git, install with e.g.: `sudo apt install git-all`
 - Java 21, install with e.g.: `sudo apt install openjdk-21-jdk`
+- Metafacture-Runner 9.0.0+: https://github.com/metafacture/metafacture-core/releases
 - Get the code repo: `git clone https://github.com/hbz/nwbio.git`
 - Change into the repo directory: `cd nwbio`
 - Make the Gradle wrapper executable: `chmod u+x ./gradlew`
@@ -97,6 +98,14 @@ java -Dspring.profiles.active=production -jar ./build/libs/nwbio-0.0.1-SNAPSHOT.
 ```
 
 The server should be running at http://localhost:8080.
+
+## Update - labiNrw.txt
+
+In order to present a random person from NRW at the start page the file `src/resources/scripts/output/labiNrw.txt` is needed. It lists all GND person entries that have MARC 667 $$a containing `labi-nrw-*`
+
+In order to update the file run the following command (adjust the path to your metafacture runner):
+
+`bash src/resources/scripts/listLabiNrw.sh metafacture/flux.sh`
 
 ## Reference manuals
 
