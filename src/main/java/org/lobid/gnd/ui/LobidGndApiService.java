@@ -4,9 +4,14 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.netty.handler.timeout.TimeoutException;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Optional;
@@ -100,18 +105,28 @@ public class LobidGndApiService {
         return entityCache.computeIfAbsent(gndId, callFunction);
     }
 
+    private static final List<String> labiNrwIds = loadLabiNrwIds();
+
+    private static List<String> loadLabiNrwIds() {
+        try (InputStream ids =
+                LobidGndApiService.class.getResourceAsStream("/scripts/output/labiNrw.txt")) {
+            return new String(ids.readAllBytes(), StandardCharsets.UTF_8).lines().toList();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
     public Mono<Map<String, Object>> randomEntity() {
-        Function<UriBuilder, URI> uriFunction =
-                builder ->
-                        builder.path("/search")
-                                .queryParam("q", q())
-                                .queryParam("size", "1")
-                                .queryParam("from", String.valueOf(new Random().nextInt(7500)))
-                                .build();
-        return gndCall(uriFunction)
-                .map(this::jsonBody)
-                .map(this::firstMemberAsMap)
-                .map(this::withImageUrlAndAttribution);
+        String gndId = labiNrwIds.get(new Random().nextInt(labiNrwIds.size()));
+        return entity(gndId).flatMap(result -> toEntityMap(result, gndId));
+    }
+
+    private Mono<Map<String, Object>> toEntityMap(GndEntityResult result, String context) {
+        return switch (result) {
+            case GndEntityResult.EntityMap map -> Mono.just(map.data());
+            case Redirect redirect ->
+                    Mono.error(new IllegalStateException("Unexpected redirect for " + context));
+        };
     }
 
     private Mono<GndEntityResult> entityOrRedirect(GndJsonResult result) {
@@ -190,19 +205,6 @@ public class LobidGndApiService {
                         "dateOfProduction",
                         "geographicAreaCode")
                 .collect(Collectors.joining(","));
-    }
-
-    private String q() {
-        String qParam = "depiction:*";
-        for (String dont : dontShowOnMainPage) {
-            qParam += " AND NOT gndIdentifier:" + dont;
-        }
-        return qParam;
-    }
-
-    private Map<String, Object> firstMemberAsMap(JsonNode json) {
-        JsonNode firstMember = json.get("member").elements().next();
-        return JSON.convertValue(firstMember, new TypeReference<>() {});
     }
 
     private Map<String, Object> javaMap(JsonNode json) {

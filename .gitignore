@@ -41,3 +41,4 @@ bin/
 /dist/
 /nbdist/
 /.nb-gradle/
+src/resources/scripts/input/authorities-gnd-person_dnbmarc.mrc.gz
