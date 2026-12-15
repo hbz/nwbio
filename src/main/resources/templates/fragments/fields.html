@@ -98,3 +98,21 @@
         </td>
     </tr>
 </div>
+<tr th:with="nameAndDetails=|${@details.getFirstAndLastName(entity)} im hbz-Verbundkatalog|">
+    <td>Literatur</td>
+    <td>
+        <a
+            th:title="|Literatur über ${nameAndDetails}|"
+            th:href="|https://nrw.digibib.net/search/hbzvk/list?count=20&defaults=on&q-ky=${entity.gndIdentifier}&start=1|"
+            th:text="|über ${nameAndDetails}|">
+            über...
+        </a>
+        <br />
+        <a
+            th:title="|Literatur von ${nameAndDetails}|"
+            th:href="|https://nrw.digibib.net/search/hbzvk/list?count=20&defaults=on&q-au=${entity.gndIdentifier}&start=1|"
+            th:text="|von ${nameAndDetails}|">
+            von...
+        </a>
+    </td>
+</tr>
