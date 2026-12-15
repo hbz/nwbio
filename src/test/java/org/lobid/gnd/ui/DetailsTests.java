@@ -29,8 +29,8 @@ public class DetailsTests extends HtmlPageTests {
         assertThat(detailsPage.asNormalizedText())
                 .contains("https://d-nb.info/gnd/118637649")
                 .contains("Köln")
-                .contains("Albert, the Great")
-                .contains("Alberto, Magno")
+                .contains("1193")
+                .contains("Lauingen")
                 .contains("Philosoph")
                 .contains("Alchemist");
     }
