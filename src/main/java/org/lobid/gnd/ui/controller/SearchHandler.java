@@ -12,7 +12,6 @@ import java.util.stream.Collector;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import org.lobid.gnd.ui.LobidGndApiService;
-import org.lobid.gnd.ui.config.RouterConfig;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 import org.springframework.util.LinkedMultiValueMap;
@@ -40,16 +39,18 @@ public class SearchHandler {
     }
 
     /*
-     * The GND API does not support the `location` parameter (yet), so map
-     * clicks, which send `location=<name>|<geohash...>`, are translated into
-     * a simple full-text search on the name part, as a prototype:
+     * The GND `location` API needs the geo coordinates only, so map
+     * clicks, which send `location=<name>|<geohash...>`, are translated:
      */
     private MultiValueMap<String, String> forApi(ServerRequest request) {
         MultiValueMap<String, String> params = new LinkedMultiValueMap<>(request.queryParams());
         String location = params.getFirst("location");
         if (location != null && !location.isEmpty()) {
-            params.remove("location");
-            params.set("q", RouterConfig.labelOf(location));
+            params.set(
+                    "location",
+                    location.contains("|")
+                            ? location.substring(location.indexOf("|") + 1)
+                            : location);
         }
         return params;
     }

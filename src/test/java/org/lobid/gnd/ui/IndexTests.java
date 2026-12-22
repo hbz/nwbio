@@ -92,7 +92,7 @@ public class IndexTests extends HtmlPageTests {
         assertThat(url).contains("/search?location=");
         assertThat(url).matches(".*location=[^|]+\\|[a-z0-9+]+.*");
         HtmlInput searchBox = searchPage.getFirstByXPath("//input[@id='gnd-query']");
-        assertThat(searchBox.getValue()).isNotEmpty();
+        assertThat(searchBox.getValue()).isEmpty();
         assertThat(searchPage.asNormalizedText()).contains("Treffer, zeige 1 bis");
     }
 }

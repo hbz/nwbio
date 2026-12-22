@@ -201,9 +201,8 @@ function renderMap(map, topology, scope) {
                 element.addEventListener("click", function () {
                     if (geometry.properties && geometry.properties.name) {
                         var polygon = toGeohashes(geometry.geometry.coordinates[0]);
-                        /* Encode the whole value (label|geohashes), so that
-                         * the `|` is percent-encoded in the URL: */
-                        var location = encodeURIComponent(geometry.properties.name + "|" + polygon);
+                        /* Encode `label|`, so that the `|` is percent-encoded in the URL: */
+                        var location = encodeURIComponent(geometry.properties.name + "|") + polygon;
                         window.location = "/search?location=" + location;
                     }
                 });
