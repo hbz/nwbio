@@ -203,8 +203,7 @@ public class ApiDocTests extends HtmlPageTests {
     @ValueSource(strings = {DEVELOPMENT})
     public void testBulkDownloadJsonLinesEndpoint(String baseUrl)
             throws IOException, InterruptedException {
-        String[] lines =
-                fetchHttpResponse(baseUrl, "search?q=type:Family&format=jsonl").split("\n");
+        String[] lines = fetchHttpResponse(baseUrl, "search?q=hbz&format=jsonl").split("\n");
         assertThat(lines.length).isGreaterThan(0);
         assertThat(lines[0]).is(validJson());
     }

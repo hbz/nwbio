@@ -7,6 +7,7 @@ import java.net.URI;
 import java.time.Duration;
 import java.util.List;
 import java.util.function.Consumer;
+import org.lobid.gnd.ui.ApiFilter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.buffer.DataBuffer;
 import org.springframework.http.HttpHeaders;
@@ -14,6 +15,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.client.reactive.ReactorClientHttpConnector;
 import org.springframework.stereotype.Component;
+import org.springframework.util.MultiValueMap;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 import org.springframework.web.reactive.function.server.HandlerFilterFunction;
@@ -35,7 +37,10 @@ public class ApiCallHandler {
     @Value("${app.api}")
     private String apiBaseUrl;
 
-    public ApiCallHandler() {
+    private final ApiFilter apiFilter;
+
+    public ApiCallHandler(ApiFilter apiFilter) {
+        this.apiFilter = apiFilter;
         ConnectionProvider provider =
                 ConnectionProvider.builder("").maxIdleTime(Duration.ofSeconds(1)).build();
         HttpClient client =
@@ -99,12 +104,18 @@ public class ApiCallHandler {
 
     private URI uriFrom(ServerRequest request) {
         URI baseUri = URI.create(apiBaseUrl);
-        return UriComponentsBuilder.fromUri(request.uri())
+        MultiValueMap<String, String> queryParams =
+                request.path().startsWith("/search")
+                        ? apiFilter.applyTo(request.queryParams())
+                        : request.queryParams();
+        return UriComponentsBuilder.newInstance()
                 .scheme(baseUri.getScheme())
                 .host(baseUri.getHost())
                 .port(baseUri.getPort())
-                .replacePath(baseUri.getPath() + request.path())
-                .build(true)
+                .path(baseUri.getPath() + request.path())
+                .queryParams(queryParams)
+                .encode()
+                .build()
                 .toUri();
     }
 
