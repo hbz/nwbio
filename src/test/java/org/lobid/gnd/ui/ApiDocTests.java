@@ -20,7 +20,7 @@ public class ApiDocTests extends HtmlPageTests {
     @ParameterizedTest
     @ValueSource(strings = {DEVELOPMENT})
     public void testApiDocPageTitle(String baseUrl) throws IOException {
-        assertThat(pageFor(baseUrl, API_DOC).getTitleText()).isEqualTo("nwbio - API");
+        assertThat(pageFor(baseUrl, API_DOC).getTitleText()).isEqualTo("biographie.NRW - API");
     }
 
     @ParameterizedTest

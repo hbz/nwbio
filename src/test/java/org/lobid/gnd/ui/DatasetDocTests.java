@@ -14,7 +14,8 @@ public class DatasetDocTests extends HtmlPageTests {
     @ParameterizedTest
     @ValueSource(strings = {DEVELOPMENT})
     public void testDatasetDocPageTitle(String baseUrl) throws IOException {
-        assertThat(pageFor(baseUrl, DATASET_DOC).getTitleText()).isEqualTo("Dataset: nwbio");
+        assertThat(pageFor(baseUrl, DATASET_DOC).getTitleText())
+                .isEqualTo("Dataset: biographie.NRW");
     }
 
     @ParameterizedTest
