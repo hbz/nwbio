@@ -98,19 +98,23 @@
         </td>
     </tr>
 </div>
-<tr th:with="nameAndDetails=|${@details.getFirstAndLastName(entity)} im hbz-Verbundkatalog|">
+<tr>
     <td>Literatur</td>
-    <td>
+    <!-- Use additional params in links for digibib prev/next navigation in details views -->
+    <td
+        th:with="
+            digibibBaseUrl=${'https://nrw.digibib.net/search/hbzvk/list?count=20&defaults=on&start=1'},
+            nameAndDetails=|${@details.getFirstAndLastName(entity)} im hbz-Verbundkatalog|">
         <a
             th:title="|Literatur über ${nameAndDetails}|"
-            th:href="|https://nrw.digibib.net/search/hbzvk/list?count=20&defaults=on&q-ky=${entity.gndIdentifier}&start=1|"
+            th:href="|${digibibBaseUrl}&q-ky=${entity.gndIdentifier}|"
             th:text="|über ${nameAndDetails}|">
             über...
         </a>
         <br />
         <a
             th:title="|Literatur von ${nameAndDetails}|"
-            th:href="|https://nrw.digibib.net/search/hbzvk/list?count=20&defaults=on&q-au=${entity.gndIdentifier}&start=1|"
+            th:href="|${digibibBaseUrl}&q-au=${entity.gndIdentifier}|"
             th:text="|von ${nameAndDetails}|">
             von...
         </a>
