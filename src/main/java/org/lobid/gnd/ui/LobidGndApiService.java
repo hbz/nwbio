@@ -60,6 +60,12 @@ public class LobidGndApiService {
     @Value("${app.dontShowOnMainPage}")
     private String[] dontShowOnMainPage;
 
+    private final ApiFilter apiFilter;
+
+    public LobidGndApiService(ApiFilter apiFilter) {
+        this.apiFilter = apiFilter;
+    }
+
     private static final ObjectMapper JSON = new ObjectMapper();
 
     private static final ConcurrentHashMap<String, Mono<String>> labelCache =
@@ -78,7 +84,7 @@ public class LobidGndApiService {
 
     public Mono<Map<String, Object>> search(MultiValueMap<String, String> params) {
         Function<UriBuilder, URI> uriFunction =
-                builder -> builder.path("/search").queryParams(params).build();
+                builder -> builder.path("/search").queryParams(apiFilter.applyTo(params)).build();
         Function<String, Mono<Map<String, Object>>> callFunction =
                 key ->
                         gndCall(uriFunction)
